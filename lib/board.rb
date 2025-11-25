@@ -1,28 +1,41 @@
 # Class Board
 class Board
-  attr_accessor :arr, :current_player, :player1, :player2
+  attr_reader :grid
 
-  def initialize(player1, player2)
-    @player1 = player1
-    @player2 = player2
-    @current_player = player1
-    @arr = %w[1 2 3 4 5 6 7 8 9]
+  WIN_COMBOS = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8], # lignes
+    [0, 3, 6], [1, 4, 7], [2, 5, 8], # colonnes
+    [0, 4, 8], [2, 4, 6] # diagonales
+  ].freeze
+
+  def initialize
+    @grid = Array.new(9) { |i| (i + 1).to_s }
   end
 
-  def update_board
-    puts %(|#{@arr[0]}|#{@arr[1]}|#{@arr[2]}|\n|#{@arr[3]}|#{@arr[4]}|#{@arr[5]}|\n|#{@arr[6]}|#{@arr[7]}|#{@arr[8]}|)
-    puts "Enter a number: "
-    @current_player.player_choice = gets
-    @arr[current_player.player_choice.to_i - 1] = @current_player.name
-    switch_player
-    update_board
+  def display
+    @grid.each_slice(3) do |row|
+      puts "-------------"
+      puts "| #{row.join(' | ')} |"
+    end
+    puts "-------------"
   end
 
-  def switch_player
-    @current_player = if @current_player == @player1
-                        @player2
-                      else
-                        @player1
-                      end
+  def valid_move?(choice)
+    index = choice.to_i - 1
+    index.between?(0, 8) && @grid[index] =~ /^\d$/
+  end
+
+  def place_symbol(choice, symbol)
+    @grid[choice.to_i - 1] = symbol
+  end
+
+  def winner?(symbol)
+    WIN_COMBOS.any? do |combo|
+      combo.all? { |i| @grid[i] == symbol }
+    end
+  end
+
+  def full?
+    @grid.none? { |cell| cell =~ /^\d$/ }
   end
 end

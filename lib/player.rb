@@ -1,8 +1,10 @@
 # Class Player
 class Player
-  attr_accessor :name, :player_choice
+  attr_reader :name, :symbol
+  attr_accessor :choice
 
-  def initialize(name)
+  def initialize(name, symbol)
     @name = name
+    @symbol = symbol
   end
 end
